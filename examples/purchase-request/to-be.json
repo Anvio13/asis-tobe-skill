@@ -1,0 +1,141 @@
+{
+  "title": "Заявка на закупку · как может быть",
+  "subtitle": "Учебный пример · проверка у источника, агент готовит рекомендацию",
+  "phase": "to-be",
+  "lanes": [
+    {
+      "id": "requester",
+      "label": "Инициатор"
+    },
+    {
+      "id": "form",
+      "label": "Форма и правила"
+    },
+    {
+      "id": "agent",
+      "label": "ИИ-агент"
+    },
+    {
+      "id": "owner",
+      "label": "Руководитель"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "lane": "requester",
+      "col": 0,
+      "label": "Потребность"
+    },
+    {
+      "id": "send",
+      "type": "task",
+      "lane": "requester",
+      "col": 1,
+      "label": "Заполнить заявку",
+      "badge": {
+        "kind": "document",
+        "label": "единая форма"
+      }
+    },
+    {
+      "id": "check",
+      "type": "task",
+      "lane": "form",
+      "col": 2,
+      "label": "Проверить обязательные поля",
+      "badge": {
+        "kind": "context",
+        "label": "правила заполнения"
+      }
+    },
+    {
+      "id": "gate",
+      "type": "decision",
+      "lane": "form",
+      "col": 3,
+      "label": "Данные полные?"
+    },
+    {
+      "id": "clarify",
+      "type": "task",
+      "lane": "requester",
+      "col": 4,
+      "label": "Дополнить заявку"
+    },
+    {
+      "id": "recommend",
+      "type": "ai",
+      "lane": "agent",
+      "col": 5,
+      "label": "Сравнить варианты и подготовить рекомендацию",
+      "badge": {
+        "kind": "context",
+        "label": "каталог и правила"
+      }
+    },
+    {
+      "id": "decide",
+      "type": "human",
+      "lane": "owner",
+      "col": 6,
+      "label": "Проверить и решить"
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "lane": "owner",
+      "col": 7,
+      "label": "Решение принято"
+    }
+  ],
+  "edges": [
+    {
+      "from": "start",
+      "to": "send"
+    },
+    {
+      "from": "send",
+      "to": "check"
+    },
+    {
+      "from": "check",
+      "to": "gate"
+    },
+    {
+      "from": "gate",
+      "to": "clarify",
+      "label": "нет"
+    },
+    {
+      "from": "clarify",
+      "to": "check",
+      "source_port": "top",
+      "target_port": "top",
+      "via": [
+        [
+          1110,
+          125
+        ],
+        [
+          670,
+          125
+        ]
+      ]
+    },
+    {
+      "from": "gate",
+      "to": "recommend",
+      "label": "да"
+    },
+    {
+      "from": "recommend",
+      "to": "decide"
+    },
+    {
+      "from": "decide",
+      "to": "end"
+    }
+  ]
+}

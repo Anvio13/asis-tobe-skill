@@ -1,0 +1,137 @@
+{
+  "title": "Заявка на закупку · как есть",
+  "subtitle": "Учебный пример · ручная проверка и возврат на уточнение",
+  "phase": "as-is",
+  "lanes": [
+    {
+      "id": "requester",
+      "label": "Инициатор"
+    },
+    {
+      "id": "operator",
+      "label": "Специалист"
+    },
+    {
+      "id": "owner",
+      "label": "Руководитель"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "lane": "requester",
+      "col": 0,
+      "label": "Потребность"
+    },
+    {
+      "id": "send",
+      "type": "task",
+      "lane": "requester",
+      "col": 1,
+      "label": "Отправить заявку",
+      "badge": {
+        "kind": "document",
+        "label": "заявка"
+      }
+    },
+    {
+      "id": "check",
+      "type": "task",
+      "lane": "operator",
+      "col": 2,
+      "label": "Проверить комплект вручную",
+      "badge": {
+        "kind": "pain",
+        "label": "повторная проверка"
+      }
+    },
+    {
+      "id": "gate",
+      "type": "decision",
+      "lane": "operator",
+      "col": 3,
+      "label": "Всё заполнено?"
+    },
+    {
+      "id": "clarify",
+      "type": "task",
+      "lane": "requester",
+      "col": 4,
+      "label": "Дополнить заявку"
+    },
+    {
+      "id": "prepare",
+      "type": "task",
+      "lane": "operator",
+      "col": 5,
+      "label": "Подготовить предложение",
+      "badge": {
+        "kind": "context",
+        "label": "условия закупки"
+      }
+    },
+    {
+      "id": "decide",
+      "type": "human",
+      "lane": "owner",
+      "col": 6,
+      "label": "Принять решение"
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "lane": "owner",
+      "col": 7,
+      "label": "Решение принято"
+    }
+  ],
+  "edges": [
+    {
+      "from": "start",
+      "to": "send"
+    },
+    {
+      "from": "send",
+      "to": "check"
+    },
+    {
+      "from": "check",
+      "to": "gate"
+    },
+    {
+      "from": "gate",
+      "to": "clarify",
+      "label": "нет"
+    },
+    {
+      "from": "clarify",
+      "to": "check",
+      "source_port": "top",
+      "target_port": "top",
+      "via": [
+        [
+          1110,
+          125
+        ],
+        [
+          670,
+          125
+        ]
+      ]
+    },
+    {
+      "from": "gate",
+      "to": "prepare",
+      "label": "да"
+    },
+    {
+      "from": "prepare",
+      "to": "decide"
+    },
+    {
+      "from": "decide",
+      "to": "end"
+    }
+  ]
+}
