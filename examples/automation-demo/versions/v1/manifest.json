@@ -1,0 +1,7 @@
+{
+  "script": "task.py",
+  "sha256": "badee8d61decdb4040b9cc0b813ac7de02e055b0aab1f09f01a70836c4b49cb6",
+  "effects": "read-only",
+  "diagnostic_context": "diagnostic-context.txt",
+  "diagnostic_context_sha256": "3895b2be48325a2c5ae3c8f6d0ca92cdd7ccb55406584fc43683d539b8138f8b"
+}

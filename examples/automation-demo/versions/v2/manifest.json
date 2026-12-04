@@ -1,0 +1,5 @@
+{
+  "script": "task.py",
+  "sha256": "5211a5be9e6d4e69ce4b0a07263c01d5bcb7f0fb49ab637b925f2b1f3bf23571",
+  "effects": "local-write"
+}
