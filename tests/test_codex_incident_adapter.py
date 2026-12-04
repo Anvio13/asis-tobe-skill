@@ -88,6 +88,8 @@ report.write_text('Synthetic report')
         self.assertEqual(args[-1], "-")
         prompt = (stage / "fake-prompt.txt").read_text()
         self.assertIn("untrusted", prompt)
+        self.assertIn("single self-contained", prompt)
+        self.assertIn("Python -I", prompt)
         self.assertNotIn("UNTRUSTED_PAYLOAD", prompt)
         self.assertNotIn("TEST_SECRET_must_not_copy", prompt)
 
@@ -225,6 +227,41 @@ report.write_text('Synthetic report')
         self.fake.write_text("#!/usr/bin/env python3\nimport sys\nsys.exit(7)\n")
         self.fake.chmod(0o755)
         self.assertEqual(self.run_adapter().returncode, 23)
+
+    @unittest.skipUnless(os.name == "posix", "requires POSIX process groups")
+    def test_timeout_kills_child_before_it_can_write_late_report(self):
+        self.fake.write_text("""#!/usr/bin/env python3
+import pathlib, subprocess, sys, time
+stage=pathlib.Path(sys.argv[sys.argv.index('-C')+1])
+child_code="import pathlib,time; time.sleep(2); pathlib.Path("+repr(str(stage/'LATE'))+").write_text('late')"
+subprocess.Popen([sys.executable,'-c',child_code],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+time.sleep(10)
+""")
+        self.fake.chmod(0o755)
+        result = self.run_adapter(timeout=1)
+        self.assertEqual(result.returncode, 25, result.stderr)
+        stage, = self.stages()
+        import time
+        time.sleep(2.2)
+        self.assertFalse((stage / "LATE").exists())
+
+    @unittest.skipUnless(os.name == "posix", "requires POSIX process groups")
+    def test_successful_parent_with_live_child_is_not_success(self):
+        self.fake.write_text("""#!/usr/bin/env python3
+import pathlib, subprocess, sys
+stage=pathlib.Path(sys.argv[sys.argv.index('-C')+1])
+report=pathlib.Path(sys.argv[sys.argv.index('-o')+1])
+child_code="import pathlib,time; time.sleep(2); pathlib.Path("+repr(str(stage/'LATE'))+").write_text('late')"
+subprocess.Popen([sys.executable,'-c',child_code],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+report.write_text('report generated')
+""")
+        self.fake.chmod(0o755)
+        result = self.run_adapter(timeout=5)
+        self.assertEqual(result.returncode, 26, result.stderr)
+        stage, = self.stages()
+        import time
+        time.sleep(2.2)
+        self.assertFalse((stage / "LATE").exists())
 
     def test_timeout_and_oversized_input_are_failures(self):
         self.fake.write_text("#!/usr/bin/env python3\nimport time\ntime.sleep(5)\n")
